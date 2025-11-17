@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String    @id @default(uuid())
+  email                 String    @unique
+  password              String    // Hasheado con bcrypt
+  roleId                String
+  rememberToken         String?
+  resetPasswordToken    String?
+  resetPasswordExpires  DateTime?
+  subscriptionStatus    String    @default("trial") // trial, active, cancelled, expired
+  subscriptionEndsAt    DateTime?
+  flowCustomerId        String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  
+  role                  Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  cafes                 Cafe[]
+  subscriptions         Subscription[]
+  
+  @@index([email])
+  @@index([roleId])
+  @@index([resetPasswordToken])
+  @@map("users")
+}
+
+model Role {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  users       User[]
+  permissions RolePermission[]
+  
+  @@map("roles")
+}
+
+model Permission {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  roles       RolePermission[]
+  
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String    @id @default(uuid())
+  roleId       String
+  permissionId String
+  createdAt    DateTime  @default(now())
+  
+  role         Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model Cafe {
+  id            String    @id @default(uuid())
+  userId        String
+  name          String
+  slug          String    @unique
+  stampsNeeded  Int       @default(7)
+  qrCodeUrl     String
+  logoUrl       String?
+  address       String?
+  latitude      Decimal?  @db.Decimal(10, 8)
+  longitude     Decimal?  @db.Decimal(11, 8)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stamps        Stamp[]
+  rateLimits    RateLimit[]
+  suspiciousActivities SuspiciousActivity[]
+  
+  @@index([slug])
+  @@index([userId])
+  @@map("cafes")
+}
+
+model Stamp {
+  id              String    @id @default(uuid())
+  cafeId          String
+  deviceId        String    // ID del localStorage
+  deviceFingerprint String  // Hash de características del dispositivo
+  ipAddress       String
+  userAgent       String?
+  latitude        Decimal?  @db.Decimal(10, 8)
+  longitude       Decimal?  @db.Decimal(11, 8)
+  timestamp       DateTime  @default(now())
+  isVerified      Boolean   @default(false) // Si pasó geolocalización
+  
+  cafe            Cafe      @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  
+  @@index([cafeId, deviceId])
+  @@index([cafeId, ipAddress])
+  @@index([deviceId])
+  @@index([ipAddress])
+  @@index([timestamp])
+  @@map("stamps")
+}
+
+model RateLimit {
+  id            String    @id @default(uuid())
+  ipAddress     String
+  cafeId        String
+  lastAttempt   DateTime  @default(now())
+  attemptsCount Int       @default(1)
+  blockedUntil  DateTime?
+  
+  cafe          Cafe      @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  
+  @@unique([ipAddress, cafeId])
+  @@index([ipAddress])
+  @@index([blockedUntil])
+  @@map("rate_limits")
+}
+
+model SuspiciousActivity {
+  id            String    @id @default(uuid())
+  cafeId        String
+  ipAddress     String
+  deviceId      String?
+  activityType  String
+  timestamp     DateTime  @default(now())
+  details       Json?     // Detalles adicionales en JSON
+  
+  cafe          Cafe      @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  
+  @@index([cafeId, timestamp])
+  @@index([ipAddress])
+  @@map("suspicious_activities")
+}
+
+model Subscription {
+  id                  String    @id @default(uuid())
+  userId              String
+  flowSubscriptionId  String    @unique
+  status              String    // active, cancelled, expired
+  currentPeriodStart  DateTime
+  currentPeriodEnd    DateTime
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([flowSubscriptionId])
+  @@map("subscriptions")
+}
+
+
+

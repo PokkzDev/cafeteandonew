@@ -1,0 +1,31 @@
+.tornEdgeContainer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.tornEdgeContainer.flip {
+  transform: rotate(180deg);
+}
+
+.tornEdge {
+  position: relative;
+  display: block;
+  width: calc(200% + 1.3px);
+  height: 128px;
+}
+
+.shapeFill {
+  fill: #F5F5F0;
+  transition: fill var(--transition-slow);
+}
+
+@media (max-width: 768px) {
+  .tornEdge {
+    height: 80px;
+  }
+}
+

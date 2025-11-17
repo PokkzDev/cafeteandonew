@@ -1,0 +1,46 @@
+.sidebar {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  background-color: var(--coffee-nav-dark);
+  border-radius: 1rem 0 0 1rem;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);
+}
+
+.iconButton {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: none;
+  color: var(--coffee-text-light);
+  cursor: pointer;
+  border-radius: 0.5rem;
+  transition: background-color var(--transition-base), transform var(--transition-base);
+}
+
+.iconButton:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: scale(1.1);
+}
+
+.scrollIcon {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+}
+
+
+
